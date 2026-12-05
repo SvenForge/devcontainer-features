@@ -1,33 +1,31 @@
 {
     "env": {
-        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
-        "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
-        "CLAUDE_CODE_DISABLE_CRON": "1",
-        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-        "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
-        "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0",
-        "DISABLE_TELEMETRY": "1",
-        "DISABLE_UPDATES": "1"
+        "DISABLE_FEEDBACK_COMMAND": "1",
+        "DISABLE_TELEMETRY": "1"
     },
     "allowManagedPermissionRulesOnly": true,
     "permissions": {
-        "defaultMode": "default",
-        "disableAutoMode": "disable",
         "disableBypassPermissionsMode": "disable",
-        "blockReadsOutsideWorkingDirectories": true,
-        "blockWritesOutsideWorkingDirectories": true,
-        "ask": ["Bash", "Edit"],
+        "ask": [
+            "Bash(gh gist create *)",
+            "Bash(gh pr create *)",
+            "Bash(git push *)",
+            "Bash(glab mr create *)",
+            "Bash(rsync *)",
+            "Bash(scp *)",
+            "Bash(sftp *)",
+            "WebFetch",
+            "WebSearch"
+        ],
         "deny": [
             "Bash(doas *)",
-            "Bash(git push *)",
             "Bash(su *)",
             "Bash(sudo *)",
-            "Monitor",
-            "WebFetch",
-            "WebSearch",
-            "mcp__*",
             "Read(//**/.env)",
-            "Read(//**/.env.*)",
+            "Read(.env.*)",
+            "Read(!.env.example)",
+            "Read(!.env.sample)",
+            "Read(!.env.template)",
             "Read(//**/.git-credentials)",
             "Read(//**/.netrc)",
             "Read(~/.aws/**)",
@@ -35,31 +33,17 @@
             "Read(~/.ssh/**)"
         ]
     },
-    "sandbox": {
-        "autoAllowBashIfSandboxed": false,
-        "allowUnsandboxedCommands": false
-    },
     "allowManagedHooksOnly": true,
-    "disableAllHooks": true,
     "allowManagedMcpServersOnly": true,
     "allowedMcpServers": [],
     "deniedMcpServers": [
         {"serverName": "claude-in-chrome"}
     ],
     "disableClaudeAiConnectors": true,
-    "strictKnownMarketplaces": [],
-    "strictPluginOnlyCustomization": true,
+    "strictKnownMarketplaces": [
+        {"source": "github", "repo": "anthropics/claude-plugins-official"}
+    ],
     "disableSideloadFlags": true,
     "disableSkillShellExecution": true,
-    "syncClaudeAiPlugins": false,
-    "syncClaudeAiSkills": false,
-    "allowedChannelPlugins": [],
-    "disableWorkflows": true,
-    "disableAgentView": true,
-    "disableRemoteControl": true,
-    "crossSessionInbound": "refuse",
-    "enableArtifact": false,
-    "voice": {
-        "enabled": false
-    }
+    "enableArtifact": false
 }
