@@ -15,4 +15,13 @@ if [ "${claude_version%% *}" != "2.1.311" ]; then
 fi
 
 echo "Claude CLI installation test passed!"
+
+node <<'NODE'
+const assert = require("node:assert/strict");
+const { env } = require("/etc/claude-code/managed-settings.json");
+
+assert.equal(env.ANTHROPIC_BASE_URL, "https://gateway.example.com");
+NODE
+
+echo "Claude Code backend URL test passed!"
 exit 0

@@ -3,7 +3,8 @@
         "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
         "features": {
             "private-claude-code": {
-                "version": "2.1.311"
+                "version": "2.1.311",
+                "backendUrl": "https://gateway.example.com"
             }
         }
     }

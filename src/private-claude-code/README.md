@@ -16,6 +16,7 @@ Installs Claude Code with a private backend setup.
 | Options Id | Description | Type | Default Value |
 |-----|-----|-----|-----|
 | version | Claude Code CLI and VS Code extension version (latest or an exact release). | string | latest |
+| backendUrl | Base URL of an Anthropic-compatible backend for Claude Code. | string | - |
 
 # Using Claude Code in devcontainers
 
