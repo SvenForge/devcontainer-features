@@ -17,7 +17,7 @@ To use this feature in your devcontainer, add it to your `devcontainer.json` fil
 }
 ```
 
-The feature automatically depends on Node.js and will install it if not already present.
+The feature installs the required Node.js Feature automatically.
 
 ### Development
 

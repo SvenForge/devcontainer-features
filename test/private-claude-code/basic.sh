@@ -8,9 +8,9 @@ if ! command -v claude &> /dev/null; then
     exit 1
 fi
 
-# Test version output 
-if ! claude -v | grep -q "Claude Code"; then
-    echo "claude version check failed"
+claude_version="$(claude --version)"
+if [ "${claude_version%% *}" != "2.1.311" ]; then
+    printf 'Expected Claude Code 2.1.311, got %s\n' "$claude_version"
     exit 1
 fi
 
