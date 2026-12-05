@@ -57,6 +57,10 @@ install_nodejs() {
             echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_18.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list
             apt-get update
             apt-get install -y nodejs
+            # Debian and Ubuntu package npm separately from Node.js.
+            if ! command -v npm >/dev/null; then
+                apt-get install -y npm
+            fi
             ;;
         apk)
             # Alpine
