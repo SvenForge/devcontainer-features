@@ -111,7 +111,7 @@ Please add the Node.js feature to your devcontainer.json:
 
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {}
   }
 
 EOF
@@ -120,7 +120,7 @@ EOF
 
 # Main script starts here
 main() {
-    echo "Activating feature 'claude-code'"
+    echo "Activating feature 'private-claude-code'"
 
     # Detect package manager
     PKG_MANAGER=$(detect_package_manager)

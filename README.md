@@ -2,7 +2,7 @@
 
 This repository contains the following [Dev Container Features](https://containers.dev/implementors/features/):
 
-- `src/claude-code`: The Claude Code CLI feature
+- `src/private-claude-code`: The Claude Code CLI feature
 
 
 ## Getting started
@@ -13,7 +13,7 @@ To use this feature in your devcontainer, add it to your `devcontainer.json` fil
 
 ```json
 "features": {
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+    "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {}
 }
 ```
 
@@ -27,11 +27,14 @@ You can build and test the feature using the [dev container CLI](https://github.
 
 ```bash
 # Test the feature
-devcontainer features test -f claude-code .
+devcontainer features test -f private-claude-code .
 
-# Publish the feature
-devcontainer feature publish -n anthropics/devcontainer-features .
+# Regenerate the feature's README.md after changing its devcontainer-feature.json or NOTES.md
+devcontainer features generate-docs -p ./src -r registry.gitlab.com -n svenforge/devcontainer-features
 ```
+
+The CI/CD pipeline of [svenforge/devcontainer-features](https://gitlab.com/svenforge/devcontainer-features) publishes new feature versions from `main` to its container registry.
+Increase the `version` in `devcontainer-feature.json` to release a change.
 
 ## Documentation
 

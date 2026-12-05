@@ -1,0 +1,25 @@
+# Dev Container Features Pipeline Definition
+
+.devcontainer:base:
+  image: node:24-slim
+  variables:
+    DEVCONTAINER_CLI_VERSION: "0.92.0"
+  before_script:
+    - npm install -g "@devcontainers/cli@$DEVCONTAINER_CLI_VERSION"
+
+devcontainer:validate:
+  extends: .devcontainer:base
+  needs: []
+  script:
+    - devcontainer features package ./src --output-folder .build
+
+devcontainer:publish:
+  extends: .devcontainer:base
+  needs: 
+    - devcontainer:validate
+  interruptible: false
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - export DEVCONTAINERS_OCI_AUTH="$CI_REGISTRY|$CI_REGISTRY_USER|$CI_REGISTRY_PASSWORD"
+    - devcontainer features publish ./src --registry "$CI_REGISTRY" --namespace "$CI_PROJECT_PATH"

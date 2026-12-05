@@ -1,0 +1,19 @@
+{
+    "name": "Private Claude Code",
+    "id": "private-claude-code",
+    "version": "0.1.0",
+    "description": "Installs Claude Code with a private backend setup.",
+    "options": {},
+    "documentationURL": "https://gitlab.com/svenforge/devcontainer-features/-/tree/main/src/private-claude-code",
+    "licenseURL": "https://gitlab.com/svenforge/devcontainer-features/-/blob/main/LICENSE.md",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "anthropic.claude-code"
+            ]
+        }
+    },
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/node"
+    ]
+}
