@@ -22,7 +22,7 @@
 
 * Follow these workflow stages in order: **plan**, **create**, **verify**, and **deploy**.
 * Keep the issue's workflow label synchronized with its current stage by replacing the previous label with `workflow::plan`, `workflow::create`, `workflow::verify`, or `workflow::deploy`. Also apply one appropriate `type::*` label and one `priority::*` label.
-* Use [gitlab.com/sventerprise/repo-template](https://gitlab.com/sventerprise/repo-template) as the authoritative development project for issues, merge requests, and contribution pushes.
+* Use [gitlab.com/sventerprise/devcontainer-features](https://gitlab.com/sventerprise/devcontainer-features) as the authoritative development project for issues, merge requests, and contribution pushes.
 * Match Git remotes to the development project's host and path before fetching development changes or pushing. Inspect both fetch and push URLs; names such as `origin` do not establish purpose.
 * README publication links and mirrors do not determine where to contribute. Use mirrors only to obtain content; do not push branches or change issues or merge requests there.
 * Use the native `@GitLab` plugin for GitLab interactions when available. Otherwise, use the `glab` CLI if installed. If neither is available, interact only with the local Git repository, remain in the current workflow stage, and report which required GitLab actions could not be completed.

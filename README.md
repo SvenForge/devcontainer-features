@@ -1,4 +1,4 @@
-# [Dev Container Features](https://gitlab.com/svenforge/repo-template.git)
+# [Dev Container Features](https://gitlab.com/svenforge/devcontainer-features.git)
 
 This repository contains the following [Dev Container Features](https://containers.dev/implementors/features/):
 
@@ -21,7 +21,7 @@ The feature automatically depends on Node.js and will install it if not already 
 
 ### Development
 
-Use the [development repository](https://gitlab.com/sventerprise/repo-template.git) to obtain development changes and contribute branches.
+Use the [development repository](https://gitlab.com/sventerprise/devcontainer-features.git) to obtain development changes and contribute branches.
 
 You can build and test the feature using the [dev container CLI](https://github.com/devcontainers/cli):
 

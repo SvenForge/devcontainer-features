@@ -4,7 +4,7 @@ _src_path: https://gitlab.com/svenforge/repo-template.git
 claude_devcontainer: true
 codex_cloud: false
 codex_devcontainer: true
-core_development_repository_url: https://gitlab.com/sventerprise/repo-template.git
+core_development_repository_url: https://gitlab.com/sventerprise/devcontainer-features.git
 core_include_gitignore: false
 core_include_readme: true
 core_license: MIT
@@ -12,7 +12,7 @@ core_owner_email: sven@nichtgerade.de
 core_owner_name: Sven Krummen
 core_owner_user: krum_sv
 core_repository_name: Dev Container Features
-core_repository_url: https://gitlab.com/svenforge/repo-template.git
+core_repository_url: https://gitlab.com/svenforge/devcontainer-features.git
 features:
 - core
 - gitlab
