@@ -1,7 +1,7 @@
 
-# Private Claude Code CLI (private-claude-code)
+# Private Claude Code (private-claude-code)
 
-Installs the Claude Code CLI globally
+Installs Claude Code with a private backend setup.
 
 ## Example Usage
 
