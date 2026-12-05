@@ -18,10 +18,14 @@ echo "Claude CLI installation test passed!"
 
 node <<'NODE'
 const assert = require("node:assert/strict");
-const { env } = require("/etc/claude-code/managed-settings.json");
+const settings = require("/etc/claude-code/managed-settings.json");
 
-assert.equal(env.ANTHROPIC_BASE_URL, "https://gateway.example.com");
+assert.equal(settings.env.ANTHROPIC_BASE_URL, "https://gateway.example.com");
+assert.ok(settings.permissions.ask.includes("Bash(git push *)"));
+assert.equal(settings.permissions.disableBypassPermissionsMode, "disable");
+assert.equal(settings.allowManagedHooksOnly, true);
+assert.equal(settings.allowManagedMcpServersOnly, true);
 NODE
 
-echo "Claude Code backend URL test passed!"
+echo "Claude Code managed settings test passed!"
 exit 0
