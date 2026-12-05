@@ -50,3 +50,6 @@ _TODO: Explain how to ask questions, report problems, and propose changes._
 ## License
 
 Please see: [LICENSE.md](./LICENSE.md)
+
+This repository is a fork of [anthropics/devcontainer-features](https://github.com/anthropics/devcontainer-features).
+Parts originating from the upstream repository remain subject to its [license](https://github.com/anthropics/devcontainer-features/blob/main/LICENSE).
