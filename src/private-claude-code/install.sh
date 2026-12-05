@@ -136,6 +136,10 @@ main() {
         install_nodejs "$PKG_MANAGER" || print_nodejs_requirement
     fi
 
+    # Install managed Claude Code settings
+    install -d -o root -g root -m 0755 /etc/claude-code
+    install -o root -g root -m 0644 "$(dirname "$0")/managed-settings.json" /etc/claude-code/
+
     # Install Claude Code CLI
     install_claude_code || exit 1
 }
