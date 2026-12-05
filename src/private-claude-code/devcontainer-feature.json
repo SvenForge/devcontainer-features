@@ -12,8 +12,8 @@
     },
     "documentationURL": "https://gitlab.com/svenforge/devcontainer-features/-/tree/main/src/private-claude-code",
     "licenseURL": "https://gitlab.com/svenforge/devcontainer-features/-/blob/main/LICENSE.md",
-    "installsAfter": [
-        "ghcr.io/devcontainers/features/node"
-    ],
+    "dependsOn": {
+        "ghcr.io/devcontainers/features/node:1": {}
+    },
     "postAttachCommand": "/usr/local/bin/private-claude-code-install-extension"
 }

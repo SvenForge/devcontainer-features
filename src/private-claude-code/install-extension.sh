@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+if [ "${REMOTE_CONTAINERS:-}" != true ] && [ -z "${VSCODE_IPC_HOOK_CLI:-}" ]; then
+    exit 0
+fi
+
 version="$(cat /usr/local/share/private-claude-code/version)"
 extension=anthropic.claude-code
 if [ "$version" != latest ]; then
@@ -31,7 +35,5 @@ for process_executable in /proc/[0-9]*/exe; do
     esac
 done
 
-if [ "${REMOTE_CONTAINERS:-}" = true ]; then
-    printf '%s\n' 'ERROR: Could not find the VS Code Server to install the Claude Code extension.' >&2
-    exit 1
-fi
+printf '%s\n' 'ERROR: Could not find the VS Code Server to install the Claude Code extension.' >&2
+exit 1
