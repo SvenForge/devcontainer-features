@@ -1,13 +1,13 @@
-# Dev Container Features
+# [Dev Container Features](https://gitlab.com/svenforge/repo-template.git)
 
-This repository contains [Dev Container Features](https://containers.dev/implementors/features/), including one that installs the Claude Code CLI.
-
-## Contents
+This repository contains the following [Dev Container Features](https://containers.dev/implementors/features/):
 
 - `src/claude-code`: The Claude Code CLI feature
-- `test`: Automated tests for the feature
 
-## Usage
+
+## Getting started
+
+### Usage
 
 To use this feature in your devcontainer, add it to your `devcontainer.json` file:
 
@@ -17,11 +17,11 @@ To use this feature in your devcontainer, add it to your `devcontainer.json` fil
 }
 ```
 
-## Requirements
-
 The feature automatically depends on Node.js and will install it if not already present.
 
-## Building and Testing
+### Development
+
+Use the [development repository](https://gitlab.com/sventerprise/repo-template.git) to obtain development changes and contribute branches.
 
 You can build and test the feature using the [dev container CLI](https://github.com/devcontainers/cli):
 
@@ -33,6 +33,20 @@ devcontainer features test -f claude-code .
 devcontainer feature publish -n anthropics/devcontainer-features .
 ```
 
+## Documentation
+
+<!-- toctree-start -->
+_TODO: Link or add documentation._
+<!-- toctree-end -->
+
+## Contributing
+
+_TODO: Explain how to ask questions, report problems, and propose changes._
+
+### Maintainer
+
+* [Sven Krummen](mailto:sven@nichtgerade.de) - @krum_sv
+
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+Please see: [LICENSE.md](./LICENSE.md)
