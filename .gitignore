@@ -2,9 +2,6 @@
 node_modules/
 package-lock.json
 
-# Development containers
-.devcontainer/
-
 # Build artifacts
 .build/
 
@@ -28,3 +25,6 @@ yarn-error.log*
 
 # Test artifacts
 test-results/
+
+# Additional context for agents
+context/

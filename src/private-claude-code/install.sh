@@ -57,6 +57,10 @@ install_nodejs() {
             echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_18.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list
             apt-get update
             apt-get install -y nodejs
+            # Debian and Ubuntu package npm separately from Node.js.
+            if ! command -v npm >/dev/null; then
+                apt-get install -y npm
+            fi
             ;;
         apk)
             # Alpine
@@ -111,7 +115,7 @@ Please add the Node.js feature to your devcontainer.json:
 
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {}
   }
 
 EOF
@@ -120,7 +124,7 @@ EOF
 
 # Main script starts here
 main() {
-    echo "Activating feature 'claude-code'"
+    echo "Activating feature 'private-claude-code'"
 
     # Detect package manager
     PKG_MANAGER=$(detect_package_manager)

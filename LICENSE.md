@@ -1,5 +1,8 @@
+# License & Copyright Information
+
 MIT License
 
+Copyright (c) 2026 Sven Krummen
 Copyright (c) 2025 Anthropic PBC
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
