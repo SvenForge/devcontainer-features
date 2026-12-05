@@ -15,15 +15,21 @@ Installs Claude Code with a private backend setup.
 
 | Options Id | Description | Type | Default Value |
 |-----|-----|-----|-----|
-
-
-## Customizations
-
-### VS Code Extensions
-
-- `anthropic.claude-code`
+| version | Claude Code CLI and VS Code extension version (latest or an exact release). | string | latest |
 
 # Using Claude Code in devcontainers
+
+## Version
+
+Set `version` to a release published for both the CLI and the VS Code extension. The CLI installs during the build, and the extension installs when VS Code attaches. The default `latest` installs the latest release of each.
+
+```json
+"features": {
+    "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {
+        "version": "2.1.311"
+    }
+}
+```
 
 ## Requirements
 

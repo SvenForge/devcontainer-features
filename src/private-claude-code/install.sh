@@ -94,7 +94,7 @@ install_nodejs() {
 # Function to install Claude Code CLI
 install_claude_code() {
     echo "Installing Claude Code CLI..."
-    npm install -g @anthropic-ai/claude-code
+    npm install -g "@anthropic-ai/claude-code@$1" || return 1
 
     if command -v claude >/dev/null; then
         echo "Claude Code CLI installed successfully!"
@@ -137,7 +137,13 @@ main() {
     fi
 
     # Install Claude Code CLI
-    install_claude_code || exit 1
+    claude_version="${VERSION:-latest}"
+    install_claude_code "$claude_version" || exit 1
+
+    install -d /usr/local/share/private-claude-code
+    printf '%s\n' "$claude_version" > /usr/local/share/private-claude-code/version
+    chmod 644 /usr/local/share/private-claude-code/version
+    install -D -m 755 "$(dirname "$0")/install-extension.sh" /usr/local/bin/private-claude-code-install-extension
 }
 
 # Execute main function

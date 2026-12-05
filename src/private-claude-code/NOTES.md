@@ -1,5 +1,17 @@
 # Using Claude Code in devcontainers
 
+## Version
+
+Set `version` to a release published for both the CLI and the VS Code extension. The CLI installs during the build, and the extension installs when VS Code attaches. The default `latest` installs the latest release of each.
+
+```json
+"features": {
+    "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {
+        "version": "2.1.311"
+    }
+}
+```
+
 ## Requirements
 
 This feature requires Node.js and npm to be available in the container. You need to either:
