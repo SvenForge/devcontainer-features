@@ -15,5 +15,7 @@
     "dependsOn": {
         "ghcr.io/devcontainers/features/node:2": {}
     },
-    "postAttachCommand": "/usr/local/bin/private-claude-code-install-extension"
+    "postAttachCommand": {
+        "installClaudeExtension": "/usr/local/bin/private-claude-code-install-extension"
+    }
 }
