@@ -1,5 +1,65 @@
 {
     "env": {
-        "DISABLE_TELEMETRY": "1"
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+        "CLAUDE_CODE_DISABLE_CRON": "1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
+        "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "0",
+        "DISABLE_TELEMETRY": "1",
+        "DISABLE_UPDATES": "1"
+    },
+    "allowManagedPermissionRulesOnly": true,
+    "permissions": {
+        "defaultMode": "default",
+        "disableAutoMode": "disable",
+        "disableBypassPermissionsMode": "disable",
+        "blockReadsOutsideWorkingDirectories": true,
+        "blockWritesOutsideWorkingDirectories": true,
+        "ask": ["Bash", "Edit"],
+        "deny": [
+            "Bash(doas *)",
+            "Bash(git push *)",
+            "Bash(su *)",
+            "Bash(sudo *)",
+            "Monitor",
+            "WebFetch",
+            "WebSearch",
+            "mcp__*",
+            "Read(//**/.env)",
+            "Read(//**/.env.*)",
+            "Read(//**/.git-credentials)",
+            "Read(//**/.netrc)",
+            "Read(~/.aws/**)",
+            "Read(~/.claude/.credentials.json)",
+            "Read(~/.ssh/**)"
+        ]
+    },
+    "sandbox": {
+        "autoAllowBashIfSandboxed": false,
+        "allowUnsandboxedCommands": false
+    },
+    "allowManagedHooksOnly": true,
+    "disableAllHooks": true,
+    "allowManagedMcpServersOnly": true,
+    "allowedMcpServers": [],
+    "deniedMcpServers": [
+        {"serverName": "claude-in-chrome"}
+    ],
+    "disableClaudeAiConnectors": true,
+    "strictKnownMarketplaces": [],
+    "strictPluginOnlyCustomization": true,
+    "disableSideloadFlags": true,
+    "disableSkillShellExecution": true,
+    "syncClaudeAiPlugins": false,
+    "syncClaudeAiSkills": false,
+    "allowedChannelPlugins": [],
+    "disableWorkflows": true,
+    "disableAgentView": true,
+    "disableRemoteControl": true,
+    "crossSessionInbound": "refuse",
+    "enableArtifact": false,
+    "voice": {
+        "enabled": false
     }
 }
