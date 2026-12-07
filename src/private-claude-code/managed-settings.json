@@ -20,7 +20,7 @@
         "DO_NOT_TRACK": "1",
         "CLAUDE_CODE_API_KEY_HELPER_TTL_MS": "60000"
     },
-    "apiKeyHelper": "sed -n 's/^ANTHROPIC_AUTH_TOKEN=//p' \"$DOTENV_FILE\" | tr -d '\\r'",
+    "apiKeyHelper": "sed -n 's/^ANTHROPIC_AUTH_TOKEN=//p' \"${DOTENV_FILE:-.env}\" | tr -d '\\r'",
     "hooks": {
         "SessionStart": [
             {
