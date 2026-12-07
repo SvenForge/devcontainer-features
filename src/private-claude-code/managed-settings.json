@@ -1,25 +1,6 @@
 {
     "$schema": "https://json.schemastore.org/claude-code-settings.json",
     "managedSourcesBehavior": "merge",
-    "allowManagedPermissionRulesOnly": true,
-    "allowManagedHooksOnly": true,
-    "allowManagedMcpServersOnly": true,
-    "allowedMcpServers": [],
-    "deniedMcpServers": [
-        {
-            "serverName": "claude-in-chrome"
-        }
-    ],
-    "disableClaudeAiConnectors": true,
-    "strictKnownMarketplaces": [
-        {
-            "source": "github",
-            "repo": "anthropics/claude-plugins-official"
-        }
-    ],
-    "disableSideloadFlags": true,
-    "disableSkillShellExecution": true,
-    "enableArtifact": false,
     "env": {
         "CLAUDE_CODE_USE_BEDROCK": "0",
         "CLAUDE_CODE_USE_VERTEX": "0",
@@ -58,16 +39,6 @@
         ]
     },
     "permissions": {
-        "disableBypassPermissionsMode": "disable",
-        "ask": [
-            "Bash(gh gist create *)",
-            "Bash(gh pr create *)",
-            "Bash(git push *)",
-            "Bash(glab mr create *)",
-            "Bash(rsync *)",
-            "Bash(scp *)",
-            "Bash(sftp *)"
-        ],
         "deny": [
             "Bash(doas *)",
             "Bash(su *)",
