@@ -18,9 +18,10 @@ echo "Claude CLI installation test passed!"
 
 node <<'NODE'
 const assert = require("node:assert/strict");
-const { env } = require("/etc/claude-code/managed-settings.json");
+const settings = require("/etc/claude-code/managed-settings.json");
 
-assert.equal(env.ANTHROPIC_BASE_URL, "https://gateway.example.com");
+assert.equal(settings.env.ANTHROPIC_BASE_URL, "https://gateway.example.com");
+assert.equal(typeof settings.apiKeyHelper, "string");
 NODE
 
 echo "Claude Code backend URL test passed!"

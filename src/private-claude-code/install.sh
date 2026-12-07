@@ -8,18 +8,22 @@ fi
 
 # Install managed Claude Code settings
 feature_dir="$(dirname "$0")"
-managed_settings="$feature_dir/managed-settings.json"
-if [ -n "${BACKENDURL:-}" ]; then
-    generated_settings="$(mktemp)"
-    trap 'rm -f "$generated_settings"' EXIT
-    node -e '
-        const fs = require("node:fs");
-        const settings = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-        settings.env.ANTHROPIC_BASE_URL = process.argv[2];
-        console.log(JSON.stringify(settings, null, 2));
-    ' -- "$managed_settings" "$BACKENDURL" > "$generated_settings"
-    managed_settings="$generated_settings"
-fi
+managed_settings="$(mktemp)"
+trap 'rm -f "$managed_settings"' EXIT
+node -e '
+    const fs = require("node:fs");
+    const [templatePath, backendUrl] = process.argv.slice(1);
+    const settings = JSON.parse(fs.readFileSync(templatePath, "utf8"));
+
+    if (backendUrl) {
+        settings.env.ANTHROPIC_BASE_URL = backendUrl;
+    } else {
+        delete settings.apiKeyHelper;
+        delete settings.env.CLAUDE_CODE_API_KEY_HELPER_TTL_MS;
+    }
+
+    console.log(JSON.stringify(settings, null, 2));
+' -- "$feature_dir/managed-settings.json" "${BACKENDURL:-}" > "$managed_settings"
 
 install -d -o root -g root -m 0755 /etc/claude-code
 install -o root -g root -m 0644 "$managed_settings" /etc/claude-code/managed-settings.json
