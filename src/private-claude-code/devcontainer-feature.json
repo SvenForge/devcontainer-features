@@ -1,13 +1,18 @@
 {
     "name": "Private Claude Code",
     "id": "private-claude-code",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Installs Claude Code with a private backend setup.",
     "options": {
         "version": {
             "type": "string",
             "default": "latest",
             "description": "Claude Code CLI and VS Code extension version (latest or an exact release)."
+        },
+        "backendUrl": {
+            "type": "string",
+            "default": "",
+            "description": "Base URL of an Anthropic-compatible backend for Claude Code."
         }
     },
     "documentationURL": "https://gitlab.com/svenforge/devcontainer-features/-/tree/main/src/private-claude-code",
