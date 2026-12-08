@@ -27,6 +27,9 @@ node -e '
 
 install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-settings.d
 install -o root -g root -m 0644 "$managed_settings" /etc/claude-code/managed-settings.json
+if [ -n "${BACKENDURL:-}" ]; then
+    install -o root -g root -m 0644 /dev/null /etc/claude-code/managed-settings.d/private-claude-code-models.lock
+fi
 
 claude_version="${VERSION:-latest}"
 printf '%s\n' "Installing Claude Code CLI ($claude_version)..."

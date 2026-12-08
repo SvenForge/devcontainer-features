@@ -1,6 +1,38 @@
 #!/bin/sh
 set -eu
 
+case "${1:-}" in
+    --poll)
+        while sleep 60 9<&-; do
+            "$0" --refresh 9<&-
+        done
+        exit 0
+        ;;
+    --refresh)
+        ;;
+    *)
+        lock=/etc/claude-code/managed-settings.d/private-claude-code-models.lock
+        [ -f "$lock" ] || exit 0
+
+        if [ "$(id -u)" -ne 0 ] && ! sudo -n true >/dev/null 2>&1; then
+            printf '%s\n' 'WARNING: Automatic Claude Code model discovery requires root or passwordless sudo.' >&2
+            exit 0
+        fi
+
+        if ! command -v flock >/dev/null 2>&1; then
+            printf '%s\n' 'WARNING: Periodic Claude Code model refresh requires flock.' >&2
+            exec "$0" --refresh
+        fi
+
+        # The background process inherits the lock and releases it on exit.
+        exec 9< "$lock"
+        flock -n 9 || exit 0
+        "$0" --refresh 9<&-
+        nohup "$0" --poll </dev/null >/dev/null 2>&1 &
+        exit 0
+        ;;
+esac
+
 picker="$(node <<'NODE'
 const { execSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
@@ -62,8 +94,10 @@ if ! printf '%s\n' "$picker" | "$@" /bin/sh -eu -c '
     temporary="$(mktemp "$destination.XXXXXX")"
     trap "rm -f -- \"$temporary\"" EXIT
     cat > "$temporary"
-    chmod 0644 "$temporary"
-    mv -f -- "$temporary" "$destination"
+    if ! cmp -s "$temporary" "$destination"; then
+        chmod 0644 "$temporary"
+        mv -f -- "$temporary" "$destination"
+    fi
 '; then
     printf '%s\n' 'WARNING: Could not write the managed Claude Code model picker.' >&2
 fi
