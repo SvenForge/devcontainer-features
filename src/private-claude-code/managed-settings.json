@@ -42,7 +42,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "node /usr/local/share/private-claude-code/check-backend.cjs || exit 2",
+                        "command": "/usr/local/bin/private-claude-code-check-backend || exit 2",
                         "onFailure": "block"
                     }
                 ]

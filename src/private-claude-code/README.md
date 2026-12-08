@@ -41,7 +41,7 @@ The Node.js Feature supplies Node.js and npm automatically. Use a base image sup
 
 Set `backendUrl` to the HTTP(S) base URL of your Anthropic-compatible backend and rebuild the devcontainer. Supply the backend credential as `ANTHROPIC_AUTH_TOKEN` in `.env`, or use `DOTENV_FILE` to select the file. Configure a backend before starting a Claude Code model session.
 
-At startup, the Feature maps known public LLM and telemetry hosts to `0.0.0.0` in `/etc/hosts`. A configured backend is exempt if its hostname is on the list. Startup requires a writable hosts file and either root or noninteractive `sudo`. Resolve any conflicting Docker host mappings reported at startup.
+On each container start, including Docker restarts, the Feature maps known public LLM and telemetry hosts to `0.0.0.0` in `/etc/hosts`. A configured backend is exempt if its hostname is on the list. Startup requires a writable hosts file and either root or noninteractive `sudo`. Resolve any conflicting Docker host mappings reported at startup.
 
 The hosts file covers clients that use the container's resolver. The managed prompt hook checks the configured origin and base path. Apply any redirect policy at the gateway. Claude Code v2.1.285 and later also enforce the managed provider policy, and v2.1.295 and later block prompts on hook errors or timeouts.
 

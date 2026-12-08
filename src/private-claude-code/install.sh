@@ -11,11 +11,48 @@ feature_dir="$(dirname "$0")"
 feature_data_dir=/usr/local/share/private-claude-code
 configuration="$(mktemp -d)"
 trap 'rm -rf "$configuration"' EXIT
-node "$feature_dir/configure-backend.cjs" "$configuration" "${BACKENDURL:-}"
+node - "$feature_dir" "$configuration" "${BACKENDURL:-}" <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const [featureDir, outputDir, backendUrl] = process.argv.slice(2);
+const settings = require(path.resolve(featureDir, "managed-settings.json"));
+
+let backendHost = "";
+if (backendUrl) {
+    let url;
+    try {
+        url = new URL(backendUrl);
+        if (!/^https?:\/\/[^/]/i.test(backendUrl) || /[\s\\?#]/.test(backendUrl) ||
+            url.username || url.password || /%2f|%5c/i.test(url.pathname)) {
+            throw new Error("Invalid base URL.");
+        }
+    } catch {
+        console.error("ERROR: Set backendUrl to an absolute HTTP(S) base URL without credentials, a query, a fragment, or encoded path separators.");
+        process.exit(1);
+    }
+    backendHost = url.hostname.replace(/\.$/, "");
+    settings.env.ANTHROPIC_BASE_URL = backendUrl;
+    settings.allowedProviders = [url.host === "api.anthropic.com" ? "anthropic" : "customEndpoint"];
+} else {
+    delete settings.apiKeyHelper;
+    delete settings.env.CLAUDE_CODE_API_KEY_HELPER_TTL_MS;
+    settings.allowedProviders = [];
+}
+
+const blockedHosts = fs.readFileSync(path.join(featureDir, "blocked-hosts.txt"), "utf8")
+    .trim()
+    .split("\n")
+    .filter((host) => host !== backendHost);
+const hostsPolicy = ["# backend " + backendHost, ...blockedHosts.map((host) => "0.0.0.0\t" + host)];
+
+fs.writeFileSync(path.join(outputDir, "hosts-policy"), hostsPolicy.join("\n") + "\n");
+fs.writeFileSync(path.join(outputDir, "managed-settings.json"), JSON.stringify(settings, null, 2) + "\n");
+NODE
 
 install -d -o root -g root -m 0755 /etc/claude-code "$feature_data_dir"
 install -o root -g root -m 0644 "$configuration/managed-settings.json" /etc/claude-code/managed-settings.json
-install -o root -g root -m 0644 "$configuration/hosts-policy" "$feature_dir/backend-url.cjs" "$feature_dir/check-backend.cjs" "$feature_data_dir/"
+install -o root -g root -m 0644 "$configuration/hosts-policy" "$feature_data_dir/"
+install -D -o root -g root -m 0755 "$feature_dir/check-backend.sh" /usr/local/bin/private-claude-code-check-backend
 install -D -o root -g root -m 0755 "$feature_dir/apply-hosts.sh" /usr/local/bin/private-claude-code-apply-hosts
 
 claude_version="${VERSION:-latest}"
