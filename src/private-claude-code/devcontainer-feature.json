@@ -1,7 +1,7 @@
 {
     "name": "Private Claude Code",
     "id": "private-claude-code",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Installs Claude Code with a private backend setup.",
     "options": {
         "version": {
@@ -19,6 +19,9 @@
     "licenseURL": "https://gitlab.com/svenforge/devcontainer-features/-/blob/main/LICENSE.md",
     "dependsOn": {
         "ghcr.io/devcontainers/features/node:2": {}
+    },
+    "postStartCommand": {
+        "discoverClaudeModels": "/usr/local/bin/private-claude-code-discover-models"
     },
     "postAttachCommand": {
         "installClaudeExtension": "/usr/local/bin/private-claude-code-install-extension"

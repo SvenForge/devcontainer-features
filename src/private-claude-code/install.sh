@@ -25,8 +25,11 @@ node -e '
     console.log(JSON.stringify(settings, null, 2));
 ' -- "$feature_dir/managed-settings.json" "${BACKENDURL:-}" > "$managed_settings"
 
-install -d -o root -g root -m 0755 /etc/claude-code
+install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-settings.d
 install -o root -g root -m 0644 "$managed_settings" /etc/claude-code/managed-settings.json
+if [ -n "${BACKENDURL:-}" ]; then
+    install -o root -g root -m 0644 /dev/null /etc/claude-code/managed-settings.d/private-claude-code-models.lock
+fi
 
 claude_version="${VERSION:-latest}"
 printf '%s\n' "Installing Claude Code CLI ($claude_version)..."
@@ -37,3 +40,4 @@ install -d /usr/local/share/private-claude-code
 printf '%s\n' "$claude_version" > /usr/local/share/private-claude-code/version
 chmod 644 /usr/local/share/private-claude-code/version
 install -D -m 755 "$feature_dir/install-extension.sh" /usr/local/bin/private-claude-code-install-extension
+install -D -m 755 "$feature_dir/discover-models.sh" /usr/local/bin/private-claude-code-discover-models
