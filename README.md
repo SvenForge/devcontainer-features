@@ -27,7 +27,7 @@ You can build and test the feature using the [dev container CLI](https://github.
 
 ```bash
 # Test the feature
-devcontainer features test -f private-claude-code .
+devcontainer features test . -f private-claude-code
 
 # Regenerate the feature's README.md after changing its devcontainer-feature.json or NOTES.md
 devcontainer features generate-docs -p ./src -r registry.gitlab.com -n svenforge/devcontainer-features
