@@ -21,6 +21,9 @@
         "ghcr.io/devcontainers/features/node:2": {}
     },
     "entrypoint": "/usr/local/bin/private-claude-code-apply-hosts || exit 1",
+    "postStartCommand": {
+        "discoverClaudeModels": "/usr/local/bin/private-claude-code-discover-models"
+    },
     "postAttachCommand": {
         "installClaudeExtension": "/usr/local/bin/private-claude-code-install-extension"
     }

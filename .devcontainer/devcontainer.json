@@ -2,6 +2,7 @@
     "image": "mcr.microsoft.com/devcontainers/base:2-bookworm",
     "features": {
         "ghcr.io/devcontainers/features/node:2": {},
+        "ghcr.io/devcontainers/features/docker-in-docker:4": {},
         "ghcr.io/dirien/devcontainer-feature-codex/codex:0": {},
         "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
     },
@@ -20,6 +21,7 @@
         "setupGit": "set -eu; identity='${containerWorkspaceFolder}/.git/devcontainer-identity.gitconfig'; if [ -f \"$identity\" ]; then git config --global --add include.path \"$identity\" || true; fi; git config --global --add safe.directory '${containerWorkspaceFolder}'; git config --local core.autocrlf input"
     },
     "postCreateCommand": {
+        "installDevContainerCli": ["npm", "install", "--global", "@devcontainers/cli@0.92.0"],
         "setupCodex": "set -eu; config_dir=\"$HOME/.codex\"; mkdir -p \"$config_dir\"; sudo chown -R \"$(id -u):$(id -g)\" \"$config_dir\"; chmod 700 \"$config_dir\"",
         "setupClaude": "set -eu; config_dir=\"$CLAUDE_CONFIG_DIR\"; mkdir -p \"$config_dir\"; sudo chown -R \"$(id -u):$(id -g)\" \"$config_dir\"; chmod 700 \"$config_dir\""
     },

@@ -5,6 +5,9 @@
         "runArgs": [
             "--add-host=api.openai.com:127.0.0.1"
         ],
+        "remoteEnv": {
+            "DOTENV_FILE": "/tmp/private-claude-code-feature-test.env"
+        },
         "features": {
             "private-claude-code": {
                 "version": "2.1.311",

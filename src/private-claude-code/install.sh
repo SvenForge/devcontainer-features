@@ -49,8 +49,11 @@ fs.writeFileSync(path.join(outputDir, "hosts-policy"), hostsPolicy.join("\n") + 
 fs.writeFileSync(path.join(outputDir, "managed-settings.json"), JSON.stringify(settings, null, 2) + "\n");
 NODE
 
-install -d -o root -g root -m 0755 /etc/claude-code "$feature_data_dir"
+install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-settings.d "$feature_data_dir"
 install -o root -g root -m 0644 "$configuration/managed-settings.json" /etc/claude-code/managed-settings.json
+if [ -n "${BACKENDURL:-}" ]; then
+    install -o root -g root -m 0644 /dev/null /etc/claude-code/managed-settings.d/private-claude-code-models.lock
+fi
 install -o root -g root -m 0644 "$configuration/hosts-policy" "$feature_data_dir/"
 install -D -o root -g root -m 0755 "$feature_dir/check-backend.sh" /usr/local/bin/private-claude-code-check-backend
 install -D -o root -g root -m 0755 "$feature_dir/apply-hosts.sh" /usr/local/bin/private-claude-code-apply-hosts
@@ -63,3 +66,4 @@ claude --version
 printf '%s\n' "$claude_version" > "$feature_data_dir/version"
 chmod 644 "$feature_data_dir/version"
 install -D -m 755 "$feature_dir/install-extension.sh" /usr/local/bin/private-claude-code-install-extension
+install -D -m 755 "$feature_dir/discover-models.sh" /usr/local/bin/private-claude-code-discover-models
