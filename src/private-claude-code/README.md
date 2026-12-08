@@ -7,7 +7,7 @@ Installs Claude Code with a private backend setup.
 
 ```json
 "features": {
-    "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {}
+    "ghcr.io/SvenForge/devcontainer-features/private-claude-code:0": {}
 }
 ```
 
@@ -39,4 +39,4 @@ The Node.js Feature supplies Node.js and npm automatically. Use a base image sup
 
 ---
 
-_Note: This file was auto-generated from the [devcontainer-feature.json](devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/SvenForge/devcontainer-features/blob/main/src/private-claude-code/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
