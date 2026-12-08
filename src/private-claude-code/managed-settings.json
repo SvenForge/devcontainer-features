@@ -26,14 +26,25 @@
             {
                 "matcher": "startup|resume",
                 "hooks": [
-                {
-                    "type": "command",
-                    "command": "echo \"{\\\"systemMessage\\\": \\\"Connected to LLM backend: ${ANTHROPIC_BASE_URL:-api.anthropic.com (default)}\\\"}\""
-                },
-                {
-                    "type": "command",
-                    "command": "[ -f /.dockerenv ] || [ -f /run/.containerenv ] || echo '{\"systemMessage\": \"WARNING: It seems that Claude Code is not running inside the devcontainer. Some safeguards (isolation, network blocks) are not active. It is recommended to start Claude inside the devcontainer instead.\"}'"
-                }
+                    {
+                        "type": "command",
+                        "command": "node -p 'const backend = require(\"/etc/claude-code/managed-settings.json\").env.ANTHROPIC_BASE_URL; JSON.stringify({systemMessage: backend ? \"Configured LLM backend is \" + backend : \"Set backendUrl in the Private Claude Code Feature and rebuild the devcontainer.\"})'"
+                    },
+                    {
+                        "type": "command",
+                        "command": "[ -f /.dockerenv ] || [ -f /run/.containerenv ] || echo '{\"systemMessage\": \"WARNING: It seems that Claude Code is not running inside the devcontainer. Some safeguards (isolation, network blocks) are not active. It is recommended to start Claude inside the devcontainer instead.\"}'"
+                    }
+                ]
+            }
+        ],
+        "UserPromptSubmit": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "node /usr/local/share/private-claude-code/check-backend.cjs || exit 2",
+                        "onFailure": "block"
+                    }
                 ]
             }
         ]

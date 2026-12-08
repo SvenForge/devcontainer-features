@@ -1,10 +1,14 @@
 {
     "basic": {
         "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "containerUser": "vscode",
+        "runArgs": [
+            "--add-host=api.openai.com:127.0.0.1"
+        ],
         "features": {
             "private-claude-code": {
                 "version": "2.1.311",
-                "backendUrl": "https://gateway.example.com"
+                "backendUrl": "http://api.openai.com:48211/gateway"
             }
         }
     }

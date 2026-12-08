@@ -1,7 +1,7 @@
 {
     "name": "Private Claude Code",
     "id": "private-claude-code",
-    "version": "0.3.0",
+    "version": "0.5.0",
     "description": "Installs Claude Code with a private backend setup.",
     "options": {
         "version": {
@@ -12,7 +12,7 @@
         "backendUrl": {
             "type": "string",
             "default": "",
-            "description": "Base URL of an Anthropic-compatible backend for Claude Code."
+            "description": "Base URL of the Anthropic-compatible backend allowed for Claude Code."
         }
     },
     "documentationURL": "https://gitlab.com/svenforge/devcontainer-features/-/tree/main/src/private-claude-code",
@@ -20,6 +20,7 @@
     "dependsOn": {
         "ghcr.io/devcontainers/features/node:2": {}
     },
+    "entrypoint": "/usr/local/bin/private-claude-code-apply-hosts || exit 1",
     "postAttachCommand": {
         "installClaudeExtension": "/usr/local/bin/private-claude-code-install-extension"
     }
