@@ -14,5 +14,23 @@
                 "backendUrl": "http://api.openai.com:48211/gateway"
             }
         }
+    },
+    "modelOptions": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "containerUser": "vscode",
+        "runArgs": [
+            "--add-host=api.openai.com:127.0.0.1"
+        ],
+        "remoteEnv": {
+            "DOTENV_FILE": "/tmp/private-claude-code-feature-test.env"
+        },
+        "features": {
+            "private-claude-code": {
+                "version": "2.1.311",
+                "backendUrl": "http://api.openai.com:48211/gateway",
+                "defaultModel": "alias-chat",
+                "modelFilterRegex": "^alias-"
+            }
+        }
     }
 }

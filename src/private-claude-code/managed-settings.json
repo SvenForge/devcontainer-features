@@ -20,7 +20,7 @@
         "DO_NOT_TRACK": "1",
         "CLAUDE_CODE_API_KEY_HELPER_TTL_MS": "60000"
     },
-    "apiKeyHelper": "sed -n 's/^ANTHROPIC_AUTH_TOKEN=//p' \"${DOTENV_FILE:-.env}\" | tr -d '\\r'",
+    "apiKeyHelper": "/usr/local/bin/private-claude-code-read-backend-key",
     "hooks": {
         "SessionStart": [
             {

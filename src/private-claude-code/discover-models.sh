@@ -34,7 +34,7 @@ case "${1:-}" in
 esac
 
 picker="$(node <<'NODE'
-const { execSync } = require("node:child_process");
+const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 
 async function discoverModels() {
@@ -42,6 +42,8 @@ async function discoverModels() {
     const backendUrl = settings.env?.ANTHROPIC_BASE_URL;
     if (!backendUrl) return;
 
+    const { defaultModel, modelFilterRegex } = require("/usr/local/share/private-claude-code/model-discovery.json");
+    const modelFilter = new RegExp(modelFilterRegex);
     const modelsUrl = new URL(backendUrl);
     modelsUrl.pathname = modelsUrl.pathname.replace(/\/+$/, "") + "/v1/models";
 
@@ -49,7 +51,7 @@ async function discoverModels() {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     // Use the same credential helper as Claude Code for .env and DOTENV_FILE.
     const helperKey = !authToken && !apiKey && settings.apiKeyHelper
-        ? execSync(settings.apiKeyHelper, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim()
+        ? execFileSync(settings.apiKeyHelper, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim()
         : "";
 
     const headers = { "anthropic-version": "2023-06-01" };
@@ -67,9 +69,13 @@ async function discoverModels() {
     }
 
     const { data } = await response.json();
-    const ids = new Set(data.map(entry => entry?.id).filter(id => typeof id === "string" && id.trim()));
-    const options = Array.from(ids, model => ({ model }));
-    const picker = options.length ? { modelPicker: { options, replaceBuiltInOptions: true } } : {};
+    const ids = data.map(entry => entry?.id)
+        .filter(id => typeof id === "string" && id.trim() && modelFilter.test(id));
+    const options = Array.from(new Set(ids), model => ({ model }));
+    const picker = options.length ? {
+        env: { ANTHROPIC_DEFAULT_MODEL: defaultModel || options[0].model },
+        modelPicker: { options, replaceBuiltInOptions: true }
+    } : {};
     console.log(JSON.stringify(picker, null, 2));
 }
 

@@ -11,10 +11,10 @@ feature_dir="$(dirname "$0")"
 feature_data_dir=/usr/local/share/private-claude-code
 configuration="$(mktemp -d)"
 trap 'rm -rf "$configuration"' EXIT
-node - "$feature_dir" "$configuration" "${BACKENDURL:-}" <<'NODE'
+node - "$feature_dir" "$configuration" "${BACKENDURL:-}" "${DEFAULTMODEL:-}" "${MODELFILTERREGEX:-}" <<'NODE'
 const fs = require("node:fs");
 const path = require("node:path");
-const [featureDir, outputDir, backendUrl] = process.argv.slice(2);
+const [featureDir, outputDir, backendUrl, defaultModel, modelFilterRegex] = process.argv.slice(2);
 const settings = require(path.resolve(featureDir, "managed-settings.json"));
 
 let backendHost = "";
@@ -30,8 +30,22 @@ if (backendUrl) {
         console.error("ERROR: Set backendUrl to an absolute HTTP(S) base URL without credentials, a query, a fragment, or encoded path separators.");
         process.exit(1);
     }
+    try {
+        new RegExp(modelFilterRegex);
+    } catch {
+        console.error("ERROR: Set modelFilterRegex to a valid JavaScript regular expression.");
+        process.exit(1);
+    }
     backendHost = url.hostname.replace(/\.$/, "");
     settings.env.ANTHROPIC_BASE_URL = backendUrl;
+    settings.env.ANTHROPIC_DEFAULT_MODEL = defaultModel || "backend-models-unavailable";
+    settings.modelPicker = {
+        options: [{ model: "default", label: "Waiting for backend models" }],
+        replaceBuiltInOptions: true
+    };
+    fs.writeFileSync(path.join(outputDir, "discovered-models.json"), "{}\n");
+    fs.writeFileSync(path.join(outputDir, "model-discovery.json"),
+        JSON.stringify({ defaultModel, modelFilterRegex }, null, 2) + "\n");
     settings.allowedProviders = [url.host === "api.anthropic.com" ? "anthropic" : "customEndpoint"];
 } else {
     delete settings.apiKeyHelper;
@@ -53,9 +67,12 @@ install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-set
 install -o root -g root -m 0644 "$configuration/managed-settings.json" /etc/claude-code/managed-settings.json
 if [ -n "${BACKENDURL:-}" ]; then
     install -o root -g root -m 0644 /dev/null /etc/claude-code/managed-settings.d/private-claude-code-models.lock
+    install -o root -g root -m 0644 "$configuration/discovered-models.json" /etc/claude-code/managed-settings.d/private-claude-code-models.json
+    install -o root -g root -m 0644 "$configuration/model-discovery.json" "$feature_data_dir/"
 fi
 install -o root -g root -m 0644 "$configuration/hosts-policy" "$feature_data_dir/"
 install -D -o root -g root -m 0755 "$feature_dir/check-backend.sh" /usr/local/bin/private-claude-code-check-backend
+install -D -o root -g root -m 0755 "$feature_dir/read-backend-key.js" /usr/local/bin/private-claude-code-read-backend-key
 install -D -o root -g root -m 0755 "$feature_dir/apply-hosts.sh" /usr/local/bin/private-claude-code-apply-hosts
 
 claude_version="${VERSION:-latest}"
