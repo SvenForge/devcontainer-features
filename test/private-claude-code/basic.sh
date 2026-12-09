@@ -37,6 +37,14 @@ const settings = require("/etc/claude-code/managed-settings.json");
 assert.equal(settings.env.ANTHROPIC_BASE_URL, "http://api.openai.com:48211/gateway");
 assert.equal(typeof settings.apiKeyHelper, "string");
 assert.deepEqual(settings.allowedProviders, ["customEndpoint"]);
+assert.equal(settings.env.ANTHROPIC_DEFAULT_MODEL, "backend-models-unavailable");
+assert.deepEqual(settings.modelPicker, {
+    options: [{ model: "default", label: "Waiting for backend models" }],
+    replaceBuiltInOptions: true
+});
+const pickerPath = "/etc/claude-code/managed-settings.d/private-claude-code-models.json";
+assert.deepEqual(require(pickerPath), {});
+
 
 const backend = new URL(settings.env.ANTHROPIC_BASE_URL);
 const run = promisify(execFile);
@@ -77,20 +85,36 @@ async function testGateway() {
     const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "claude-backend-test-"));
     const dotenvFile = path.join(stateDir, "credentials.env");
     const apiKey = "fixture-backend-token";
-    fs.writeFileSync(dotenvFile, "ANTHROPIC_AUTH_TOKEN=" + apiKey + "\n", { mode: 0o600 });
+    fs.writeFileSync(dotenvFile, 'export ANTHROPIC_AUTH_TOKEN = "' + apiKey + '"\n', { mode: 0o600 });
 
-    const model = "claude-sonnet-4-5-20250929";
+    const model = "qwen/test-instruct";
     const reply = "The mock backend received the prompt.";
-    const apiRoute = backend.pathname + "/v1/messages";
+    const messagesRoute = backend.pathname + "/v1/messages";
+    const modelsRoute = backend.pathname + "/v1/models";
     let messages = 0;
-    const server = http.createServer((request, response) => {
-        if (request.method !== "POST" || request.url.split("?")[0] !== apiRoute) {
+    const server = http.createServer(async (request, response) => {
+        const pathname = request.url.split("?")[0];
+        const discovery = request.method === "GET" && pathname === modelsRoute;
+        const prompt = request.method === "POST" && pathname === messagesRoute;
+        if (!discovery && !prompt) {
             response.writeHead(404).end();
             return;
         }
 
         if (request.headers.authorization !== "Bearer " + apiKey && request.headers["x-api-key"] !== apiKey) {
             response.writeHead(401).end();
+            return;
+        }
+        if (discovery) {
+            response.writeHead(200, { "Content-Type": "application/json" });
+            response.end(JSON.stringify({ data: [{ id: model }, { id: "llama/test-chat" }] }));
+            return;
+        }
+
+        const body = [];
+        for await (const chunk of request) body.push(chunk);
+        if (JSON.parse(Buffer.concat(body).toString("utf8")).model !== model) {
+            response.writeHead(400).end("Expected the first discovered model.");
             return;
         }
         messages++;
@@ -131,7 +155,12 @@ async function testGateway() {
             HTTPS_PROXY: "http://127.0.0.1:1",
             NO_PROXY: backend.hostname
         };
-        const { stdout } = await run("claude", ["-p", "--tools", "", "--model", model, "Say hello."], {
+        await run("/usr/local/bin/private-claude-code-discover-models", ["--refresh"], { cwd: stateDir, env });
+        const discovered = JSON.parse(fs.readFileSync(pickerPath, "utf8"));
+        assert.equal(discovered.env.ANTHROPIC_DEFAULT_MODEL, model);
+        assert.deepEqual(discovered.modelPicker.options, [{ model }, { model: "llama/test-chat" }]);
+
+        const { stdout } = await run("claude", ["-p", "Say hello.", "--tools", ""], {
             cwd: stateDir,
             env,
             timeout: 45000

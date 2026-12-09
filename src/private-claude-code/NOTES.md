@@ -15,7 +15,9 @@ Set `version` to a release published for both the CLI and the VS Code extension.
 
 ## Backend model discovery
 
-With `backendUrl` set, the startup hook queries the backend's `/v1/models` endpoint at startup and once a minute. It rereads `ANTHROPIC_AUTH_TOKEN` from the workspace `.env` on each poll. Set `DOTENV_FILE` to use a different file. Select a discovered model with `/model` on Claude Code 2.1.242 or later.
+With `backendUrl` set, the startup hook queries the backend's `/v1/models` endpoint at startup and once a minute. It rereads `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY` from the workspace `.env` on each poll, including quoted values. Set `DOTENV_FILE` to use a different file.
+
+The picker shows a waiting entry until discovery succeeds. The first discovered model becomes the default for new sessions. Reopen `/model` after a refresh to see the current list and select a model. Model discovery requires Claude Code 2.1.242 or later.
 
 The `vscode` user in `mcr.microsoft.com/devcontainers/base:ubuntu` already has passwordless `sudo`. For custom images, automatic discovery needs a remote user running as root or with passwordless `sudo` to write the system-wide picker. Use `--model <id>` to choose a model manually if the remote user lacks that access.
 
@@ -25,7 +27,7 @@ The Node.js Feature supplies Node.js and npm automatically. Use a base image sup
 
 ## Backend and network safeguards
 
-Set `backendUrl` to the HTTP(S) base URL of your Anthropic-compatible backend and rebuild the devcontainer. Supply the backend credential as `ANTHROPIC_AUTH_TOKEN` in `.env`, or use `DOTENV_FILE` to select the file. Configure a backend before starting a Claude Code model session.
+Set `backendUrl` to the HTTP(S) base URL of your Anthropic-compatible backend and rebuild the devcontainer. Supply the backend credential in the workspace `.env`. Configure a backend before starting a Claude Code model session.
 
 On each container start, including Docker restarts, the Feature maps known public LLM and telemetry hosts to `0.0.0.0` in `/etc/hosts`. A configured backend is exempt if its hostname is on the list. Startup requires a writable hosts file and either root or noninteractive `sudo`. Resolve any conflicting Docker host mappings reported at startup.
 

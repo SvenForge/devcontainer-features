@@ -32,6 +32,12 @@ if (backendUrl) {
     }
     backendHost = url.hostname.replace(/\.$/, "");
     settings.env.ANTHROPIC_BASE_URL = backendUrl;
+    settings.env.ANTHROPIC_DEFAULT_MODEL = "backend-models-unavailable";
+    settings.modelPicker = {
+        options: [{ model: "default", label: "Waiting for backend models" }],
+        replaceBuiltInOptions: true
+    };
+    fs.writeFileSync(path.join(outputDir, "discovered-models.json"), "{}\n");
     settings.allowedProviders = [url.host === "api.anthropic.com" ? "anthropic" : "customEndpoint"];
 } else {
     delete settings.apiKeyHelper;
@@ -53,9 +59,11 @@ install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-set
 install -o root -g root -m 0644 "$configuration/managed-settings.json" /etc/claude-code/managed-settings.json
 if [ -n "${BACKENDURL:-}" ]; then
     install -o root -g root -m 0644 /dev/null /etc/claude-code/managed-settings.d/private-claude-code-models.lock
+    install -o root -g root -m 0644 "$configuration/discovered-models.json" /etc/claude-code/managed-settings.d/private-claude-code-models.json
 fi
 install -o root -g root -m 0644 "$configuration/hosts-policy" "$feature_data_dir/"
 install -D -o root -g root -m 0755 "$feature_dir/check-backend.sh" /usr/local/bin/private-claude-code-check-backend
+install -D -o root -g root -m 0755 "$feature_dir/read-backend-key.js" /usr/local/bin/private-claude-code-read-backend-key
 install -D -o root -g root -m 0755 "$feature_dir/apply-hosts.sh" /usr/local/bin/private-claude-code-apply-hosts
 
 claude_version="${VERSION:-latest}"

@@ -1,7 +1,7 @@
 {
     "name": "Private Claude Code",
     "id": "private-claude-code",
-    "version": "0.5.0",
+    "version": "0.5.1",
     "description": "Installs Claude Code with a private backend setup.",
     "options": {
         "version": {
