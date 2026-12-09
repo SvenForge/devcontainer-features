@@ -6,38 +6,64 @@ if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
     exit 1
 fi
 
-# Install managed Claude Code settings
+# Install managed Claude Code settings and the container host blacklist.
 feature_dir="$(dirname "$0")"
-managed_settings="$(mktemp)"
-trap 'rm -f "$managed_settings"' EXIT
-node -e '
-    const fs = require("node:fs");
-    const [templatePath, backendUrl] = process.argv.slice(1);
-    const settings = JSON.parse(fs.readFileSync(templatePath, "utf8"));
+feature_data_dir=/usr/local/share/private-claude-code
+configuration="$(mktemp -d)"
+trap 'rm -rf "$configuration"' EXIT
+node - "$feature_dir" "$configuration" "${BACKENDURL:-}" <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const [featureDir, outputDir, backendUrl] = process.argv.slice(2);
+const settings = require(path.resolve(featureDir, "managed-settings.json"));
 
-    if (backendUrl) {
-        settings.env.ANTHROPIC_BASE_URL = backendUrl;
-    } else {
-        delete settings.apiKeyHelper;
-        delete settings.env.CLAUDE_CODE_API_KEY_HELPER_TTL_MS;
+let backendHost = "";
+if (backendUrl) {
+    let url;
+    try {
+        url = new URL(backendUrl);
+        if (!/^https?:\/\/[^/]/i.test(backendUrl) || /[\s\\?#]/.test(backendUrl) ||
+            url.username || url.password || /%2f|%5c/i.test(url.pathname)) {
+            throw new Error("Invalid base URL.");
+        }
+    } catch {
+        console.error("ERROR: Set backendUrl to an absolute HTTP(S) base URL without credentials, a query, a fragment, or encoded path separators.");
+        process.exit(1);
     }
+    backendHost = url.hostname.replace(/\.$/, "");
+    settings.env.ANTHROPIC_BASE_URL = backendUrl;
+    settings.allowedProviders = [url.host === "api.anthropic.com" ? "anthropic" : "customEndpoint"];
+} else {
+    delete settings.apiKeyHelper;
+    delete settings.env.CLAUDE_CODE_API_KEY_HELPER_TTL_MS;
+    settings.allowedProviders = [];
+}
 
-    console.log(JSON.stringify(settings, null, 2));
-' -- "$feature_dir/managed-settings.json" "${BACKENDURL:-}" > "$managed_settings"
+const blockedHosts = fs.readFileSync(path.join(featureDir, "blocked-hosts.txt"), "utf8")
+    .trim()
+    .split("\n")
+    .filter((host) => host !== backendHost);
+const hostsPolicy = ["# backend " + backendHost, ...blockedHosts.map((host) => "0.0.0.0\t" + host)];
 
-install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-settings.d
-install -o root -g root -m 0644 "$managed_settings" /etc/claude-code/managed-settings.json
+fs.writeFileSync(path.join(outputDir, "hosts-policy"), hostsPolicy.join("\n") + "\n");
+fs.writeFileSync(path.join(outputDir, "managed-settings.json"), JSON.stringify(settings, null, 2) + "\n");
+NODE
+
+install -d -o root -g root -m 0755 /etc/claude-code /etc/claude-code/managed-settings.d "$feature_data_dir"
+install -o root -g root -m 0644 "$configuration/managed-settings.json" /etc/claude-code/managed-settings.json
 if [ -n "${BACKENDURL:-}" ]; then
     install -o root -g root -m 0644 /dev/null /etc/claude-code/managed-settings.d/private-claude-code-models.lock
 fi
+install -o root -g root -m 0644 "$configuration/hosts-policy" "$feature_data_dir/"
+install -D -o root -g root -m 0755 "$feature_dir/check-backend.sh" /usr/local/bin/private-claude-code-check-backend
+install -D -o root -g root -m 0755 "$feature_dir/apply-hosts.sh" /usr/local/bin/private-claude-code-apply-hosts
 
 claude_version="${VERSION:-latest}"
 printf '%s\n' "Installing Claude Code CLI ($claude_version)..."
 npm install -g "@anthropic-ai/claude-code@$claude_version"
 claude --version
 
-install -d /usr/local/share/private-claude-code
-printf '%s\n' "$claude_version" > /usr/local/share/private-claude-code/version
-chmod 644 /usr/local/share/private-claude-code/version
+printf '%s\n' "$claude_version" > "$feature_data_dir/version"
+chmod 644 "$feature_data_dir/version"
 install -D -m 755 "$feature_dir/install-extension.sh" /usr/local/bin/private-claude-code-install-extension
 install -D -m 755 "$feature_dir/discover-models.sh" /usr/local/bin/private-claude-code-discover-models
