@@ -1,7 +1,7 @@
 {
     "name": "Private Claude Code",
     "id": "private-claude-code",
-    "version": "0.5.1",
+    "version": "0.6.0",
     "description": "Installs Claude Code with a private backend setup.",
     "options": {
         "version": {
@@ -13,6 +13,16 @@
             "type": "string",
             "default": "",
             "description": "Base URL of the Anthropic-compatible backend allowed for Claude Code."
+        },
+        "defaultModel": {
+            "type": "string",
+            "default": "",
+            "description": "Backend model ID to use as Default when configured. Defaults to the first model that passes the discovery filter."
+        },
+        "modelFilterRegex": {
+            "type": "string",
+            "default": "",
+            "description": "JavaScript regular expression for discovered model IDs shown in the picker. An empty value includes every discovered model."
         }
     },
     "documentationURL": "https://gitlab.com/svenforge/devcontainer-features/-/tree/main/src/private-claude-code",

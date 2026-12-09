@@ -17,6 +17,8 @@ Installs Claude Code with a private backend setup.
 |-----|-----|-----|-----|
 | version | Claude Code CLI and VS Code extension version (latest or an exact release). | string | latest |
 | backendUrl | Base URL of the Anthropic-compatible backend allowed for Claude Code. | string | - |
+| defaultModel | Backend model ID to use as Default when configured. Defaults to the first model that passes the discovery filter. | string | - |
+| modelFilterRegex | JavaScript regular expression for discovered model IDs shown in the picker. An empty value includes every discovered model. | string | - |
 
 # Using Claude Code in devcontainers
 
@@ -28,7 +30,9 @@ Set `version` to a release published for both the CLI and the VS Code extension.
 "features": {
     "registry.gitlab.com/svenforge/devcontainer-features/private-claude-code:0": {
         "version": "2.1.311",
-        "backendUrl": "https://gateway.example.com"
+        "backendUrl": "https://gateway.example.com",
+        "defaultModel": "alias-chat",
+        "modelFilterRegex": "^alias-"
     }
 }
 ```
@@ -37,7 +41,9 @@ Set `version` to a release published for both the CLI and the VS Code extension.
 
 With `backendUrl` set, the startup hook queries the backend's `/v1/models` endpoint at startup and once a minute. It rereads `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY` from the workspace `.env` on each poll, including quoted values. Set `DOTENV_FILE` to use a different file.
 
-The picker shows a waiting entry until discovery succeeds. The first discovered model becomes the default for new sessions. Reopen `/model` after a refresh to see the current list and select a model. Model discovery requires Claude Code 2.1.242 or later.
+Set `defaultModel` to the backend model ID to use as Default in new sessions. When omitted, the first discovered model that passes the filter becomes the default. Use `modelFilterRegex` to filter discovered IDs with a JavaScript regular expression such as `^alias-`. Omit the filter to include every discovered model.
+
+The picker shows a waiting entry until discovery finds a matching model. Reopen `/model` after a refresh to see the current list and select a model. Model discovery requires Claude Code 2.1.242 or later.
 
 The `vscode` user in `mcr.microsoft.com/devcontainers/base:ubuntu` already has passwordless `sudo`. For custom images, automatic discovery needs a remote user running as root or with passwordless `sudo` to write the system-wide picker. Use `--model <id>` to choose a model manually if the remote user lacks that access.
 

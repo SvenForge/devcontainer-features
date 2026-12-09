@@ -22,7 +22,7 @@ test "$(cat /etc/hosts)" = "$hosts_before"
 test "$(getent ahostsv4 api.anthropic.com | awk 'NR == 1 {print $1}')" = "0.0.0.0"
 test "$(getent ahostsv4 api.openai.com | awk 'NR == 1 {print $1}')" = "127.0.0.1"
 
-node <<'NODE'
+node - "$@" <<'NODE'
 const assert = require("node:assert/strict");
 const { execFile, spawnSync } = require("node:child_process");
 const dns = require("node:dns/promises");
@@ -33,11 +33,15 @@ const os = require("node:os");
 const path = require("node:path");
 const { promisify } = require("node:util");
 
+const [configuredDefault, ...filteredModels] = process.argv.slice(2);
+const backendModels = ["qwen/test-instruct", "alias-instruct", "alias-chat"];
+const pickerModels = filteredModels.length ? filteredModels : backendModels;
+const model = configuredDefault || pickerModels[0];
 const settings = require("/etc/claude-code/managed-settings.json");
 assert.equal(settings.env.ANTHROPIC_BASE_URL, "http://api.openai.com:48211/gateway");
 assert.equal(typeof settings.apiKeyHelper, "string");
 assert.deepEqual(settings.allowedProviders, ["customEndpoint"]);
-assert.equal(settings.env.ANTHROPIC_DEFAULT_MODEL, "backend-models-unavailable");
+assert.equal(settings.env.ANTHROPIC_DEFAULT_MODEL, configuredDefault || "backend-models-unavailable");
 assert.deepEqual(settings.modelPicker, {
     options: [{ model: "default", label: "Waiting for backend models" }],
     replaceBuiltInOptions: true
@@ -87,7 +91,6 @@ async function testGateway() {
     const apiKey = "fixture-backend-token";
     fs.writeFileSync(dotenvFile, 'export ANTHROPIC_AUTH_TOKEN = "' + apiKey + '"\n', { mode: 0o600 });
 
-    const model = "qwen/test-instruct";
     const reply = "The mock backend received the prompt.";
     const messagesRoute = backend.pathname + "/v1/messages";
     const modelsRoute = backend.pathname + "/v1/models";
@@ -107,14 +110,14 @@ async function testGateway() {
         }
         if (discovery) {
             response.writeHead(200, { "Content-Type": "application/json" });
-            response.end(JSON.stringify({ data: [{ id: model }, { id: "llama/test-chat" }] }));
+            response.end(JSON.stringify({ data: backendModels.map(id => ({ id })) }));
             return;
         }
 
         const body = [];
         for await (const chunk of request) body.push(chunk);
         if (JSON.parse(Buffer.concat(body).toString("utf8")).model !== model) {
-            response.writeHead(400).end("Expected the first discovered model.");
+            response.writeHead(400).end("Expected the backend default model.");
             return;
         }
         messages++;
@@ -158,7 +161,7 @@ async function testGateway() {
         await run("/usr/local/bin/private-claude-code-discover-models", ["--refresh"], { cwd: stateDir, env });
         const discovered = JSON.parse(fs.readFileSync(pickerPath, "utf8"));
         assert.equal(discovered.env.ANTHROPIC_DEFAULT_MODEL, model);
-        assert.deepEqual(discovered.modelPicker.options, [{ model }, { model: "llama/test-chat" }]);
+        assert.deepEqual(discovered.modelPicker.options, pickerModels.map(model => ({ model })));
 
         const { stdout } = await run("claude", ["-p", "Say hello.", "--tools", ""], {
             cwd: stateDir,

@@ -42,6 +42,8 @@ async function discoverModels() {
     const backendUrl = settings.env?.ANTHROPIC_BASE_URL;
     if (!backendUrl) return;
 
+    const { defaultModel, modelFilterRegex } = require("/usr/local/share/private-claude-code/model-discovery.json");
+    const modelFilter = new RegExp(modelFilterRegex);
     const modelsUrl = new URL(backendUrl);
     modelsUrl.pathname = modelsUrl.pathname.replace(/\/+$/, "") + "/v1/models";
 
@@ -67,10 +69,11 @@ async function discoverModels() {
     }
 
     const { data } = await response.json();
-    const ids = new Set(data.map(entry => entry?.id).filter(id => typeof id === "string" && id.trim()));
-    const options = Array.from(ids, model => ({ model }));
+    const ids = data.map(entry => entry?.id)
+        .filter(id => typeof id === "string" && id.trim() && modelFilter.test(id));
+    const options = Array.from(new Set(ids), model => ({ model }));
     const picker = options.length ? {
-        env: { ANTHROPIC_DEFAULT_MODEL: options[0].model },
+        env: { ANTHROPIC_DEFAULT_MODEL: defaultModel || options[0].model },
         modelPicker: { options, replaceBuiltInOptions: true }
     } : {};
     console.log(JSON.stringify(picker, null, 2));
